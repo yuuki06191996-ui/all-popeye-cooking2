@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#D95D39">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AIおうちキッチン">
+<title>AIおうちキッチン｜レシピ検索・提案＆カスタム</title>
+<style>
+  :root {
+    --bg: #FDF8F5;
+    --surface: #FFFFFF;
+    --surface-sub: #F9F2EC;
+    --border: #EADBD0;
+    --primary: #D95D39;
+    --primary-hover: #BF4B2A;
+    --primary-light: #FDECE6;
+    --secondary: #3B7A57;
+    --secondary-light: #E8F4ED;
+    --accent: #D97706;
+    --accent-light: #FEF3C7;
+    --danger: #DC2626;
+    --danger-light: #FEE2E2;
+    --text: #2D241E;
+    --text-sub: #6E5D52;
+    --text-muted: #9A887C;
+    --radius: 14px;
+    --shadow: 0 4px 16px rgba(45, 36, 30, 0.06);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  .hidden { display: none !important; }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 8px rgba(45, 36, 30, 0.04);
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.02em; }
+  .brand-sub { font-size: 0.75rem; color: var(--text-sub); }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 15px; border-radius: 10px;
+    font-size: 0.875rem; font-weight: 700;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary { background: var(--secondary); color: #fff; }
+  .btn-secondary:hover { opacity: 0.92; }
+  .btn-outline { background: var(--surface); border: 1.5px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--surface-sub); border-color: var(--primary); }
+  .btn-soft { background: var(--primary-light); color: var(--primary); }
+  .btn-soft:hover { background: #fbdcd2; }
+  .btn-danger { background: var(--danger-light); color: var(--danger); }
+  .btn-danger.confirming { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+  .badge-count {
+    background: var(--primary); color: #fff;
+    font-size: 0.72rem; padding: 1px 7px; border-radius: 999px;
+  }
+
+  /* Layout Container */
+  .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  /* Card & Tabs */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 22px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: var(--surface-sub);
+    padding: 6px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    padding: 10px 8px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  /* Form Controls */
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { font-size: 0.82rem; font-weight: 700; color: var(--text-sub); }
+  .input, .select, .textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 0.92rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+  .textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+  /* Chips */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 600;
+    background: var(--surface-sub); border: 1px solid var(--border);
+    color: var(--text); transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--primary); background: var(--primary-light); }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 700;
+    background: var(--secondary-light); color: var(--secondary);
+  }
+  .tag button { font-weight: 900; color: inherit; font-size: 0.95rem; line-height: 1; }
+
+  /* Status Bar */
+  .status-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 10px 14px;
+    background: var(--surface-sub); border-radius: 10px;
+    font-size: 0.82rem; color: var(--text-sub);
+    margin-bottom: 14px;
+  }
+
+  /* Recipe Grid */
+  .section-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .section-title { font-size: 1.1rem; font-weight: 800; }
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .recipe-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, border-color 0.15s;
+    min-width: 0;
+  }
+  .recipe-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .card-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font-size: 0.72rem; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .pill-genre { background: var(--primary-light); color: var(--primary); }
+  .pill-time { background: var(--surface-sub); color: var(--text-sub); }
+  .pill-ok { background: var(--secondary-light); color: var(--secondary); }
+  .pill-buy { background: var(--accent-light); color: var(--accent); }
+  .pill-imported { background: #E0E7FF; color: #3730A3; }
+  .pill-arranged { background: #FCE7F3; color: #BE185D; }
+  .recipe-title { font-size: 1.05rem; font-weight: 800; line-height: 1.35; word-break: break-word; }
+  .recipe-desc { font-size: 0.84rem; color: var(--text-sub); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(30, 22, 16, 0.55);
+    z-index: 80;
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px;
+  }
+  .modal {
+    background: var(--surface);
+    border-radius: 16px;
+    width: 100%; max-width: 800px;
+    max-height: 90vh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface);
+  }
+  .modal-title { font-size: 1.1rem; font-weight: 800; }
+  .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-sub);
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+  }
+
+  /* Detail Ingredients & Steps */
+  .ing-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 10px 0 18px; }
+  .ing-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 12px; border-radius: 9px;
+    background: var(--surface-sub);
+    font-size: 0.9rem;
+  }
+  .ing-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .ing-name { font-weight: 600; word-break: break-word; }
+  .ing-amount { font-weight: 800; color: var(--primary); text-align: right; word-break: break-word; max-width: 45%; }
+  .step-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 10px 0 18px; }
+  .step-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 0.92rem;
+    white-space: pre-line;
+  }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    font-size: 0.78rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  /* Arrange & Tip & Raw Boxes */
+  .arrange-box {
+    background: #FFF9F5;
+    border: 1.5px solid #F5C6B8;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+  .tip-box {
+    background: var(--secondary-light);
+    border-left: 4px solid var(--secondary);
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    white-space: pre-line;
+    margin-bottom: 14px;
+  }
+  .raw-box {
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text-sub);
+    margin-top: 10px;
+  }
+  .pwa-box {
+    background: var(--surface-sub);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+    font-size: 0.85rem;
+  }
+
+  /* Edit Rows */
+  .edit-row {
+    display: grid;
+    grid-template-columns: 1fr 140px auto auto;
+    gap: 8px; align-items: center;
+    margin-bottom: 8px;
+  }
+  .edit-step-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 8px; align-items: start;
+    margin-bottom: 8px;
+  }
+
+  /* Seasoning Grid */
+  .seasoning-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .seasoning-item {
+    display: flex; align-items: center; gap: 7px;
+    padding: 8px 10px; border-radius: 9px;
+    border: 1.5px solid var(--border);
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; user-select: none;
+  }
+  .seasoning-item.checked {
+    border-color: var(--secondary);
+    background: var(--secondary-light);
+    color: var(--secondary);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: #2D241E; color: #fff;
+    padding: 11px 18px; border-radius: 10px;
+    font-size: 0.88rem; font-weight: 700;
+    z-index: 120;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+
+  @media (max-width: 640px) {
+    .tabs { grid-template-columns: 1fr; }
+    .edit-row { grid-template-columns: 1fr 100px auto auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🍳</div>
+      <div>
+        <div class="brand-title">AIおうちキッチン</div>
+        <div class="brand-sub">手持ち食材・保有調味料・Geminiレシピ転記＆アレンジ（PWA）</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary btn-sm hidden" id="btnInstallPwa">📲 アプリをインストール</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btnOpenSaved">
+        ❤️ マイレシピ帳 <span class="badge-count" id="savedCountBadge">0</span>
+      </button>
+      <button type="button" class="btn btn-soft btn-sm" id="btnJumpImport">
+        📋 Geminiレシピ転記
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnOpenSettings">
+        ⚙️ 基本設定・PWA
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="status-strip">
+    <div>🧂 保有調味料：<strong id="summarySeasoningCount">0</strong>種類 ／ 🚫 苦手除外：<strong id="summaryDislikeCount">0</strong>件</div>
+    <div>👥 基本設定：<strong id="summaryDefaults">2人分・30分以内</strong> ／ 📱 PWA：<strong id="pwaModeLabel">準備中</strong></div>
+  </div>
+
+  <!-- Main Search & Input Card -->
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="dish">🍳 料理名から検索・提案</button>
+      <button type="button" class="tab-btn" data-tab="fridge">🥬 手持ち食材から提案</button>
+      <button type="button" class="tab-btn" data-tab="import">📋 Geminiレシピを転記</button>
+    </div>
+
+    <!-- Tab 1: Dish Name Search -->
+    <div id="panel-dish">
+      <div class="form-row">
+        <div class="field" style="grid-column: span 2;">
+          <label for="dishInput">作りたい料理名</label>
+          <input type="text" id="dishInput" class="input" placeholder="例：肉じゃが、豚の生姜焼き、カルボナーラ、麻婆豆腐...">
+        </div>
+        <div class="field">
+          <label for="dishStyle">仕上がりスタイル</label>
+          <select id="dishStyle" class="select">
+            <option value="standard">標準・王道</option>
+            <option value="quick">時短・ワンパンアレンジ</option>
+            <option value="healthy">ヘルシー・野菜多め</option>
+            <option value="rich">本格派・コク深め</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dishServings">人数</label>
+          <select id="dishServings" class="select">
+            <option value="1">1人分</option>
+            <option value="2" selected>2人分</option>
+            <option value="3">3人分</option>
+            <option value="4">4人分</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <span style="font-size:0.8rem; color:var(--text-sub); font-weight:700;">人気料理クイック選択：</span>
+        <div class="chip-group" id="quickDishChips"></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnSearchDish">🔍 この料理のレシピを提案する</button>
+    </div>
+
+    <!-- Tab 2: Fridge Ingredients -->
+    <div id="panel-fridge" class="hidden">
+      <div class="form-row">
+        <div class="field" style="grid-column: span 2;">
+          <label for="fridgeInput">冷蔵庫にある食材を追加（Enterまたは追加ボタン・カンマ区切り可）</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="fridgeInput" class="input" placeholder="例：鶏もも肉、玉ねぎ、キャベツ、卵">
+            <button type="button" class="btn btn-secondary" id="btnAddFridge">追加</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fridgeGenre">ジャンル</label>
+          <select id="fridgeGenre" class="select">
+            <option value="all">すべて（おまかせ）</option>
+            <option value="和食">和食</option>
+            <option value="洋食">洋食</option>
+            <option value="中華">中華</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fridgeServings">人数</label>
+          <select id="fridgeServings" class="select">
+            <option value="1">1人分</option>
+            <option value="2" selected>2人分</option>
+            <option value="3">3人分</option>
+            <option value="4">4人分</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <span style="font-size:0.8rem; color:var(--text-sub); font-weight:700;">よく使う食材をワンクリック追加：</span>
+        <div class="chip-group" id="quickFridgeChips"></div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <span style="font-size:0.8rem; color:var(--text-sub); font-weight:700;">登録中の手持ち食材：</span>
+        <div class="chip-group" id="fridgeTagList"></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnSearchFridge">✨ 手持ち食材と保有調味料でレシピを提案</button>
+    </div>
+
+    <!-- Tab 3: Gemini Recipe Import -->
+    <div id="panel-import" class="hidden">
+      <div class="field" style="margin-bottom:10px;">
+        <label for="importText">Geminiチャット等で生成されたレシピ文章をそのまま貼り付け（省略・要約せず忠実に取り込みます）</label>
+        <textarea id="importText" class="textarea" rows="9" placeholder="例：
+## 鶏むね肉のねぎ塩レモン炒め（2人分・調理時間15分）
+### 材料
+- 鶏むね肉：1枚（250g・皮なしでも可）
+- 長ねぎ：1/2本（約50g）
+- 鶏ガラスープの素：小さじ1
+- レモン汁：大さじ1
+- ごま油：大さじ1
+- 塩・こしょう：少々
+### 作り方
+1. 鶏むね肉は余分な脂と筋を取り除き、一口大のそぎ切りにする。長ねぎはみじん切りにする。
+2. フライパンにごま油を熱し、鶏肉を並べて中火で片面約3分、こんがり焼き色がつくまで焼く。
+3. 裏返してさらに2分ほど火を通し、長ねぎと調味料を加えて強めの中火でさっと炒め合わせる。
+### ポイント・コツ
+鶏肉に片栗粉小さじ2を薄くまぶしてから焼くと、パサつかずしっとり仕上がります。"></textarea>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px;">
+        <button type="button" class="btn btn-primary" id="btnParseImport">📥 転記内容のまま忠実に取り込む</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnFillSampleImport">サンプル文章を入力</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnClearImport">クリア</button>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:14px;">
+        <div class="section-head">
+          <div class="section-title" style="font-size:0.98rem;">📚 取り込み済みレシピ履歴（<span id="importedHistoryCount">0</span>件）</div>
+          <button type="button" class="btn btn-danger btn-sm" id="btnClearImportedHistory">🗑️ 履歴を一括削除</button>
+        </div>
+        <div id="importedHistoryList" class="recipe-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proposed / Active Recipes List -->
+  <section>
+    <div class="section-head">
+      <h2 class="section-title" id="resultsHeading">🍽️ おすすめ提案レシピ</h2>
+      <span style="font-size:0.82rem; color:var(--text-sub);" id="resultsSub">保有調味料と手持ち食材を自動照合しています</span>
+    </div>
+    <div class="recipe-grid" id="recipeGrid"></div>
+  </section>
+</main>
+
+<!-- Recipe Detail Modal -->
+<div class="modal-backdrop hidden" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="detailTitle">レシピ詳細</div>
+      <button type="button" class="btn btn-outline btn-sm" id="btnCloseDetail">✕ 閉じる</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer" id="detailFooter"></div>
+  </div>
+</div>
+
+<!-- Recipe Edit Modal -->
+<div class="modal-backdrop hidden" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ レシピの編集</div>
+      <button type="button" class="btn btn-outline btn-sm" id="btnCloseEdit">✕ 閉じる</button>
+    </div>
+    <div class="modal-body" id="editBody"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="btnCancelEdit">キャンセル</button>
+      <button type="button" class="btn btn-primary" id="btnSaveEdit">💾 変更を保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- Saved Recipes Modal -->
+<div class="modal-backdrop hidden" id="savedModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">❤️ マイレシピ帳（保存済みレシピ）</div>
+      <button type="button" class="btn btn-outline btn-sm" id="btnCloseSaved">✕ 閉じる</button>
+    </div>
+    <div class="modal-body">
+      <div class="recipe-grid" id="savedGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop hidden" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ 基本設定・保有調味料・PWA・バックアップ</div>
+      <button type="button" class="btn btn-outline btn-sm" id="btnCloseSettings">✕ 閉じる</button>
+    </div>
+    <div class="modal-body">
+      <h3 style="font-size:0.98rem; margin-bottom:6px;">📲 PWA（スマホアプリ化）の状態とインストール手順</h3>
+      <div class="pwa-box" style="margin-bottom:20px;">
+        <div><strong>現在の状態：</strong><span id="pwaDetailStatus">確認中...</span></div>
+        <p style="margin-top:6px; color:var(--text-sub);">
+          HTTPS（GitHub Pages・Netlify・Vercel等）または localhost で開いている場合、Chromeのメニュー（︙）から<strong>「アプリをインストール」</strong>または<strong>「ホーム画面に追加」</strong>を選ぶと、全画面の独立アプリとして使えます。
+        </p>
+      </div>
+
+      <h3 style="font-size:0.98rem; margin-bottom:6px;">🧂 保有している調味料（チェックしたものは買い足し不要として判定）</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnSeasoningBasic">基本セットのみ</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnSeasoningAll">すべて選択</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnSeasoningClear">すべて解除</button>
+      </div>
+      <div class="seasoning-grid" id="seasoningGrid"></div>
+      <div style="display:flex; gap:8px; margin-top:10px; margin-bottom:20px;">
+        <input type="text" id="customSeasoningInput" class="input" placeholder="カスタム調味料を追加（例：ナンプラー、柚子胡椒）">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnAddCustomSeasoning">追加</button>
+      </div>
+
+      <h3 style="font-size:0.98rem; margin-bottom:8px;">🎛️ デフォルト調理条件・苦手食材（自動除外）</h3>
+      <div class="form-row">
+        <div class="field">
+          <label for="setDefaultServings">デフォルト人数</label>
+          <select id="setDefaultServings" class="select">
+            <option value="1">1人分</option>
+            <option value="2">2人分</option>
+            <option value="3">3人分</option>
+            <option value="4">4人分</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="setDefaultTime">目標調理時間</label>
+          <select id="setDefaultTime" class="select">
+            <option value="15分以内">15分以内</option>
+            <option value="30分以内">30分以内</option>
+            <option value="45分以内">45分以内</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:20px;">
+        <label for="dislikeInput">苦手な食材・アレルギー（登録するとレシピから除外・代替します）</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="dislikeInput" class="input" placeholder="例：セロリ、ピーマン、えび">
+          <button type="button" class="btn btn-outline btn-sm" id="btnAddDislike">追加</button>
+        </div>
+        <div class="chip-group" id="dislikeTagList"></div>
+      </div>
+
+      <h3 style="font-size:0.98rem; margin-bottom:8px;">💾 データのバックアップ・復元（JSON）</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">📤 JSONファイルを書き出し</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          📥 JSONファイルから復元
+          <input type="file" id="importJsonFile" accept=".json" class="hidden">
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" id="btnSaveSettings">✅ 設定を保存する</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'ai_ouchi_kitchen_v1';
+
+  const DEFAULT_SEASONINGS = [
+    'しょうゆ', 'みりん', '料理酒', '砂糖', '塩', 'こしょう',
+    'サラダ油', 'ごま油', 'オリーブオイル', 'バター',
+    'みそ', '酢', 'マヨネーズ', 'ケチャップ', 'ソース',
+    '和風だしの素', 'コンソメ', '鶏ガラスープの素',
+    '片栗粉', '小麦粉', 'おろしにんにく', 'おろししょうが',
+    'オイスターソース', '豆板醤', '白ごま', 'めんつゆ'
+  ];
+
+  const BASIC_SEASONING_SET = [
+    'しょうゆ', 'みりん', '料理酒', '砂糖', '塩', 'こしょう',
+    'サラダ油', 'ごま油', 'みそ', '酢', 'マヨネーズ', 'ケチャップ',
+    '和風だしの素', 'コンソメ', '鶏ガラスープの素', '片栗粉', 'おろしにんにく', 'おろししょうが'
+  ];
+
+  const RECIPE_DB = [
+    {
+      id: 'rec-nikujaga',
+      title: '基本の黄金比 肉じゃが',
+      genre: '和食',
+      time: '25分',
+      servings: 2,
+      desc: '煮崩れしにくい下処理と、しょうゆ・みりん・砂糖の黄金比で味がしっかり染み込む定番和食。',
+      ingredients: [
+        { name: '牛こま切れ肉（または豚こま肉）', amount: '180g', isSeasoning: false },
+        { name: 'じゃがいも', amount: '2個', isSeasoning: false },
+        { name: '玉ねぎ', amount: '1/2個', isSeasoning: false },
+        { name: 'にんじん', amount: '1/2本', isSeasoning: false },
+        { name: 'サラダ油', amount: '大さじ1', isSeasoning: true },
+        { name: '水', amount: '200ml', isSeasoning: true },
+        { name: '和風だしの素', amount: '小さじ1', isSeasoning: true },
+        { name: 'しょうゆ', amount: '大さじ2', isSeasoning: true },
+        { name: 'みりん', amount: '大さじ2', isSeasoning: true },
+        { name: '砂糖', amount: '大さじ1.5', isSeasoning: true }
+      ],
+      steps: [
+        'じゃがいもは一口大に切り水に5分さらす。玉ねぎはくし切り、にんじんは乱切りにする。',
+        '鍋にサラダ油を熱し、肉を色が変わるまで炒め、野菜を加えて油が回るまで2分炒める。',
+        '水・和風だしの素・砂糖・みりんを加えて沸騰させ、アクを取って落とし蓋をし中火で8分煮る。',
+        'しょうゆを加えてさらに7分煮込み、火を止めて5分置くと味がしっかり染み込む。'
+      ],
+      tips: 'しょうゆを2回に分ける（または後から加える）ことで、じゃがいもが硬くならず香り高く仕上がります。'
+    },
+    {
+      id: 'rec-shogayaki',
+      title: 'やわらか豚の生姜焼き',
+      genre: '和食',
+      time: '15分',
+      servings: 2,
+      desc: '薄力粉を軽くまぶして肉汁を閉じ込め、香ばしい生姜ダレを絡めるごはんが進む一品。',
+      ingredients: [
+        { name: '豚ロース薄切り肉', amount: '220g', isSeasoning: false },
+        { name: '玉ねぎ', amount: '1/2個', isSeasoning: false },
+        { name: 'キャベツ（千切り用）', amount: '2枚', isSeasoning: false },
+        { name: '小麦粉', amount: '大さじ1', isSeasoning: true },
+        { name: 'サラダ油', amount: '大さじ1', isSeasoning: true },
+        { name: 'しょうゆ', amount: '大さじ2', isSeasoning: true },
+        { name: 'みりん', amount: '大さじ2', isSeasoning: true },
+        { name: '料理酒', amount: '大さじ1', isSeasoning: true },
+        { name: 'おろししょうが', amount: '小さじ2', isSeasoning: true }
+      ],
+      steps: [
+        '玉ねぎは5mm幅の薄切りにする。合わせ調味料（しょうゆ・みりん・酒・おろししょうが）を混ぜておく。',
+        '豚肉に小麦粉を薄くまぶす。',
+        'フライパンに油を熱して豚肉を両面焼き、玉ねぎを加えてしんなりするまで炒める。',
+        '合わせ調味料を回し入れ、強めの中火で照りが出るまで一気に絡める。'
+      ],
+      tips: 'タレを加えたら煮詰めすぎず、全体にとろみがついた瞬間に火を止めるとお肉が硬くなりません。'
+    },
+    {
+      id: 'rec-oyakodon',
+      title: 'ふわとろ半熟 親子丼',
+      genre: '和食',
+      time: '15分',
+      servings: 2,
+      desc: '卵を2回に分けて流し入れることで、お店のような半熟とろとろ食感を実現。',
+      ingredients: [
+        { name: '鶏もも肉', amount: '200g', isSeasoning: false },
+        { name: '玉ねぎ', amount: '1/2個', isSeasoning: false },
+        { name: '卵', amount: '3個', isSeasoning: false },
+        { name: 'ごはん', amount: '2膳分', isSeasoning: false },
+        { name: '水', amount: '120ml', isSeasoning: true },
+        { name: '和風だしの素', amount: '小さじ1', isSeasoning: true },
+        { name: 'しょうゆ', amount: '大さじ2', isSeasoning: true },
+        { name: 'みりん', amount: '大さじ2', isSeasoning: true },
+        { name: '砂糖', amount: '小さじ2', isSeasoning: true }
+      ],
+      steps: [
+        '鶏もも肉は一口大、玉ねぎは薄切りにする。卵は白身を切るように軽く溶く（混ぜすぎない）。',
+        'フライパンに煮汁の材料と玉ねぎを入れて中火にかけ、沸騰したら鶏肉を並べて4分煮る。',
+        '溶き卵の2/3量を回し入れて蓋をし、30秒ほど半熟状に固める。',
+        '残りの1/3の卵を流し入れて10秒加熱し、火を止めて温かいごはんにのせる。'
+      ],
+      tips: '卵は溶きすぎず白身と黄身のコントラストを残すと、見栄えも食感も格段に良くなります。'
+    },
+    {
+      id: 'rec-carbonara',
+      title: '生クリーム不要 本格濃厚カルボナーラ',
+      genre: '洋食',
+      time: '15分',
+      servings: 2,
+      desc: '全卵と粉チーズ、茹で汁の乳化だけで作る失敗知らずの濃厚パスタ。',
+      ingredients: [
+        { name: 'スパゲッティ', amount: '180g', isSeasoning: false },
+        { name: 'ベーコン（厚切り推奨）', amount: '70g', isSeasoning: false },
+        { name: '卵', amount: '2個', isSeasoning: false },
+        { name: '粉チーズ', amount: '大さじ3', isSeasoning: false },
+        { name: 'オリーブオイル', amount: '大さじ1', isSeasoning: true },
+        { name: 'おろしにんにく', amount: '小さじ1/2', isSeasoning: true },
+        { name: '塩', amount: '適量', isSeasoning: true },
+        { name: 'こしょう（黒こしょう推奨）', amount: 'たっぷり', isSeasoning: true }
+      ],
+      steps: [
+        'ボウルに卵・粉チーズ・こしょうを入れてよく混ぜておく。鍋に1%の塩分濃度のお湯を沸かしパスタを茹でる。',
+        'フライパンにオリーブオイルとにんにく、短冊切りのベーコンを入れ弱中火でカリッと炒める。',
+        '茹で汁おたま1杯分をフライパンに加えて火を止め、茹で上がったパスタを絡める。',
+        'フライパンの温度が少し落ち着いたら卵液を一気に加え、余熱で手早く混ぜてトロッとさせる。'
+      ],
+      tips: '卵液を入れる前に必ず火を止めることで、スクランブルエッグにならず滑らかに乳化します。'
+    },
+    {
+      id: 'rec-mabo',
+      title: 'コク旨ピリ辛 麻婆豆腐',
+      genre: '中華',
+      time: '15分',
+      servings: 2,
+      desc: '豆腐を下茹ですることで水っぽさを防ぎ、香り高い餡がしっかり絡む本格中華。',
+      ingredients: [
+        { name: '木綿豆腐（または絹ごし）', amount: '1丁（350g）', isSeasoning: false },
+        { name: '豚ひき肉', amount: '150g', isSeasoning: false },
+        { name: '長ねぎ', amount: '1/2本', isSeasoning: false },
+        { name: 'ごま油', amount: '大さじ1', isSeasoning: true },
+        { name: 'おろしにんにく', amount: '小さじ1', isSeasoning: true },
+        { name: 'おろししょうが', amount: '小さじ1', isSeasoning: true },
+        { name: '豆板醤', amount: '小さじ1.5', isSeasoning: true },
+        { name: '水', amount: '150ml', isSeasoning: true },
+        { name: '鶏ガラスープの素', amount: '小さじ1.5', isSeasoning: true },
+        { name: 'しょうゆ', amount: '大さじ1', isSeasoning: true },
+        { name: 'みそ', amount: '小さじ2', isSeasoning: true },
+        { name: '片栗粉', amount: '大さじ1', isSeasoning: true }
+      ],
+      steps: [
+        '豆腐は1.5cm角に切り、塩少々を入れた熱湯で1分下茹でしてザルに上げる。長ねぎはみじん切りにする。',
+        'フライパンにごま油・にんにく・しょうが・豆板醤を入れて弱火で香りを出し、ひき肉をポロポロになるまで炒める。',
+        '水・鶏ガラスープの素・しょうゆ・みそと豆腐を加え、中火で2〜3分煮る。',
+        '弱火にして水溶き片栗粉を回し入れてとろみをつけ、最後に長ねぎとごま油少々を垂らして強火で10秒焼き付ける。'
+      ],
+      tips: '仕上げに強火で10秒ほど焼き付ける「化粧油」の工程で、お店のような香ばしさが生まれます。'
+    },
+    {
+      id: 'rec-yasaiitame',
+      title: 'シャキシャキ中華 肉野菜炒め',
+      genre: '中華',
+      time: '12分',
+      servings: 2,
+      desc: '野菜から水が出ない火入れ順と合わせ調味料で、お店のようにシャキッと仕上げます。',
+      ingredients: [
+        { name: '豚こま切れ肉', amount: '150g', isSeasoning: false },
+        { name: 'キャベツ', amount: '3枚', isSeasoning: false },
+        { name: 'もやし', amount: '1/2袋', isSeasoning: false },
+        { name: 'にんじん', amount: '1/3本', isSeasoning: false },
+        { name: 'サラダ油', amount: '大さじ1', isSeasoning: true },
+        { name: 'ごま油', amount: '小さじ1', isSeasoning: true },
+        { name: 'オイスターソース', amount: '大さじ1', isSeasoning: true },
+        { name: 'しょうゆ', amount: '小さじ2', isSeasoning: true },
+        { name: '鶏ガラスープの素', amount: '小さじ1', isSeasoning: true },
+        { name: '塩', amount: '少々', isSeasoning: true },
+        { name: 'こしょう', amount: '少々', isSeasoning: true }
+      ],
+      steps: [
+        'キャベツはざく切り、にんじんは短冊切りにする。合わせ調味料を小さな器に混ぜておく。',
+        'フライパンにサラダ油を熱し、豚肉を炒めて一度取り出す。',
+        '同じフライパンでにんじん・キャベツを強火で1分半炒め、もやしと豚肉を戻し入れる。',
+        '合わせ調味料を鍋肌から回し入れて30秒手早く絡め、仕上げにごま油を垂らす。'
+      ],
+      tips: '調味料を事前に混ぜておき、最後30秒で一気に絡めることで野菜の水分流出を防ぎます。'
+    }
+  ];
+
+  const EXTRA_CHIPS = ['とろけるチーズ', 'きのこ類', 'キムチ', '厚揚げ', '卵', 'キャベツ', 'ベーコン', 'バター'];
+  const QUICK_DISHES = ['肉じゃが', '豚の生姜焼き', '親子丼', 'カルボナーラ', '麻婆豆腐', '肉野菜炒め'];
+  const QUICK_FRIDGE = ['鶏もも肉', '豚こま切れ肉', '卵', '玉ねぎ', 'キャベツ', 'じゃがいも', 'にんじん', '木綿豆腐', 'もやし'];
+
+  let state = {
+    seasonings: [...BASIC_SEASONING_SET],
+    customSeasonings: [],
+    dislikes: [],
+    defaultServings: 2,
+    defaultTime: '30分以内',
+    fridge: ['玉ねぎ', '卵', '豚こま切れ肉'],
+    savedRecipes: [],
+    importedRecipes: [],
+    currentResults: [],
+    activeTab: 'dish',
+    activeDetailRecipe: null,
+    detailServings: 2,
+    editingRecipeId: null
+  };
+
+  let deferredInstallPrompt = null;
+
+  function setupPwa() {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#D95D39"/><text x="96" y="122" font-size="92" text-anchor="middle">🍳</text></svg>`;
+    const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
+
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = iconUrl;
+    document.head.appendChild(appleIcon);
+
+    const manifestObj = {
+      name: 'AIおうちキッチン',
+      short_name: 'おうちキッチン',
+      description: '手持ち食材・保有調味料・Geminiレシピ転記＆アレンジ管理PWA',
+      start_url: location.href,
+      display: 'standalone',
+      background_color: '#FDF8F5',
+      theme_color: '#D95D39',
+      icons: [
+        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }
+      ]
+    };
+
+    try {
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestUrl;
+      document.head.appendChild(link);
+    } catch (e) {
+      console.warn('Manifest setup skipped', e);
+    }
+
+    if (isSecure && 'serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'ai-ouchi-kitchen-pwa-v1';
+        self.addEventListener('install', (event) => {
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', (event) => {
+          if (event.request.method !== 'GET') return;
+          event.respondWith(
+            fetch(event.request).then((res) => {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
+              return res;
+            }).catch(() => caches.match(event.request))
+          );
+        });
+      `;
+      try {
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (e) {
+        console.warn('SW setup skipped', e);
+      }
+    }
+
+    const modeLabel = document.getElementById('pwaModeLabel');
+    const detailStatus = document.getElementById('pwaDetailStatus');
+    if (isStandalone) {
+      modeLabel.textContent = 'アプリ起動中';
+      detailStatus.textContent = 'スタンドアロン（PWAアプリ）として起動中です。';
+    } else if (isSecure) {
+      modeLabel.textContent = '対応済み（HTTPS）';
+      detailStatus.textContent = 'PWA対応環境です。ブラウザの「アプリをインストール」または「ホーム画面に追加」からアプリ化できます。';
+    } else {
+      modeLabel.textContent = 'ローカル表示';
+      detailStatus.textContent = 'ローカル環境（file://）で開いています。GitHub PagesやNetlify等に公開するとService Workerとインストール機能が有効になります。';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btnInstallPwa').classList.remove('hidden');
+      detailStatus.textContent = 'インストール可能です！右上の「アプリをインストール」ボタンを押してください。';
+    });
+
+    document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        showToast('📲 アプリをインストールしました');
+      }
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallPwa').classList.add('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      modeLabel.textContent = 'インストール済';
+      showToast('✅ ホーム画面にAIおうちキッチンが追加されました');
+    });
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+      }
+    } catch (e) {
+      console.warn('Failed to load state', e);
+    }
+    if (!state.currentResults || state.currentResults.length === 0) {
+      state.currentResults = RECIPE_DB.slice(0, 3).map(r => cloneRecipe(r));
+    }
+  }
+
+  function saveState() {
+    try {
+      const toSave = {
+        seasonings: state.seasonings,
+        customSeasonings: state.customSeasonings,
+        dislikes: state.dislikes,
+        defaultServings: state.defaultServings,
+        defaultTime: state.defaultTime,
+        fridge: state.fridge,
+        savedRecipes: state.savedRecipes,
+        importedRecipes: state.importedRecipes
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    } catch (e) {
+      console.warn('Failed to save state', e);
+    }
+    updateHeaderStats();
+  }
+
+  function cloneRecipe(r) {
+    return JSON.parse(JSON.stringify(r));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  function updateHeaderStats() {
+    document.getElementById('savedCountBadge').textContent = state.savedRecipes.length;
+    document.getElementById('summarySeasoningCount').textContent = state.seasonings.length;
+    document.getElementById('summaryDislikeCount').textContent = state.dislikes.length;
+    document.getElementById('summaryDefaults').textContent = `${state.defaultServings}人分・${state.defaultTime}`;
+    document.getElementById('importedHistoryCount').textContent = state.importedRecipes.length;
+  }
+
+  function classifyIngredient(ing) {
+    const name = ing.name;
+    const isSeasoningMatch = ing.isSeasoning || state.seasonings.some(s => name.includes(s) || s.includes(name));
+    if (isSeasoningMatch) {
+      const hasSeasoning = state.seasonings.some(s => name.includes(s) || s.includes(name)) || name === '水';
+      return hasSeasoning ? 'have_seasoning' : 'need_buy';
+    }
+    const hasFridge = state.fridge.some(f => name.includes(f) || f.includes(name)) || name === 'ごはん';
+    return hasFridge ? 'have_fridge' : 'need_buy';
+  }
+
+  function scaleAmount(amountStr, baseServings, targetServings) {
+    if (!amountStr || baseServings === targetServings) return amountStr;
+    const ratio = targetServings / baseServings;
+    return amountStr.replace(/(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)/g, (match, num, den, whole) => {
+      let val = 0;
+      if (num && den) val = (parseFloat(num) / parseFloat(den)) * ratio;
+      else if (whole) val = parseFloat(whole) * ratio;
+      const rounded = Math.round(val * 10) / 10;
+      return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+    });
+  }
+
+  function applyDislikeFilter(recipe) {
+    if (!state.dislikes.length) return recipe;
+    const r = cloneRecipe(recipe);
+    const replaced = [];
+    r.ingredients = r.ingredients.map(ing => {
+      const hit = state.dislikes.find(d => d && ing.name.includes(d));
+      if (hit) {
+        replaced.push(`${ing.name}→代用食材(厚揚げ/きのこ等)`);
+        return { ...ing, name: `${ing.name}の代用（厚揚げ・きのこ等）` };
+      }
+      return ing;
+    });
+    if (replaced.length) {
+      r.tips = `【苦手食材除外】${replaced.join('、')}へ自動置き換えしました。` + (r.tips || '');
+    }
+    return r;
+  }
+
+  function renderRecipeCard(recipe, options = {}) {
+    const needCount = recipe.ingredients.filter(i => classifyIngredient(i) === 'need_buy').length;
+    const isSaved = state.savedRecipes.some(s => s.id === recipe.id);
+    const card = document.createElement('article');
+    card.className = 'recipe-card';
+
+    const badgesHtml = `
+      <div class="card-badges">
+        <span class="pill pill-genre">${escapeHtml(recipe.genre || 'おうち料理')}</span>
+        <span class="pill pill-time">⏱ ${escapeHtml(recipe.time || '20分')}・${recipe.servings || 2}人分</span>
+        ${needCount === 0
+          ? '<span class="pill pill-ok">✓ 買い足し不要</span>'
+          : `<span class="pill pill-buy">🛒 買い足し ${needCount}品</span>`}
+        ${recipe.isImported ? '<span class="pill pill-imported">📋 忠実転記</span>' : ''}
+        ${recipe.isArranged ? '<span class="pill pill-arranged">✨ アレンジ済</span>' : ''}
+      </div>
+    `;
+
+    card.innerHTML = `
+      <div>
+        ${badgesHtml}
+        <h3 class="recipe-title" style="margin-top:8px;">${escapeHtml(recipe.title)}</h3>
+        <p class="recipe-desc" style="margin-top:5px;">${escapeHtml(recipe.desc || '')}</p>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-action="open" data-id="${recipe.id}">📖 レシピを見る</button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="save" data-id="${recipe.id}">${isSaved ? '❤️ 保存済' : '🤍 保存'}</button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${recipe.id}">✏️ 編集</button>
+        ${options.allowDelete ? `<button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${recipe.id}">🗑️ 削除</button>` : ''}
+      </div>
+    `;
+    return card;
+  }
+
+  function renderMainResults() {
+    const grid = document.getElementById('recipeGrid');
+    grid.innerHTML = '';
+    if (!state.currentResults.length) {
+      grid.innerHTML = '<p style="color:var(--text-sub);">表示するレシピがありません。検索または転記をお試しください。</p>';
+      return;
+    }
+    state.currentResults.forEach(r => {
+      grid.appendChild(renderRecipeCard(r, { allowDelete: Boolean(r.isImported) }));
+    });
+  }
+
+  function renderImportedHistory() {
+    const list = document.getElementById('importedHistoryList');
+    list.innerHTML = '';
+    updateHeaderStats();
+    if (!state.importedRecipes.length) {
+      list.innerHTML = '<p style="font-size:0.85rem; color:var(--text-sub);">まだ取り込まれたレシピはありません。上のテキスト欄から貼り付けて取り込めます。</p>';
+      return;
+    }
+    state.importedRecipes.forEach(r => {
+      list.appendChild(renderRecipeCard(r, { allowDelete: true }));
+    });
+  }
+
+  function renderSavedGrid() {
+    const grid = document.getElementById('savedGrid');
+    grid.innerHTML = '';
+    if (!state.savedRecipes.length) {
+      grid.innerHTML = '<p style="color:var(--text-sub);">保存済みのレシピはまだありません。レシピ詳細や一覧の「保存」ボタンから追加できます。</p>';
+      return;
+    }
+    state.savedRecipes.forEach(r => {
+      grid.appendChild(renderRecipeCard(r, { allowDelete: true }));
+    });
+  }
+
+  function findRecipeById(id) {
+    return (
+      state.currentResults.find(r => r.id === id) ||
+      state.importedRecipes.find(r => r.id === id) ||
+      state.savedRecipes.find(r => r.id === id) ||
+      RECIPE_DB.find(r => r.id === id)
+    );
+  }
+
+  function openDetailModal(recipeId) {
+    const recipe = findRecipeById(recipeId);
+    if (!recipe) return;
+    state.activeDetailRecipe = cloneRecipe(recipe);
+    state.detailServings = recipe.servings || 2;
+    renderDetailContent();
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+
+  function renderDetailContent() {
+    const r = state.activeDetailRecipe;
+    if (!r) return;
+    document.getElementById('detailTitle').textContent = r.title;
+
+    const ingHtml = r.ingredients.map((ing, idx) => {
+      const status = classifyIngredient(ing);
+      const badge = status === 'have_seasoning'
+        ? '<span class="pill pill-ok">保有調味料</span>'
+        : status === 'have_fridge'
+          ? '<span class="pill pill-ok">手持ち食材</span>'
+          : '<span class="pill pill-buy">買い足し</span>';
+      const scaled = scaleAmount(ing.amount, r.servings || 2, state.detailServings);
+      return `
+        <li class="ing-item">
+          <div class="ing-left">
+            <input type="checkbox" id="chk-ing-${idx}">
+            <label for="chk-ing-${idx}" class="ing-name">${escapeHtml(ing.name)}</label>
+            ${badge}
+          </div>
+          <span class="ing-amount">${escapeHtml(scaled)}</span>
+        </li>
+      `;
+    }).join('');
+
+    const stepsHtml = r.steps.map((s, i) => `
+      <li class="step-item">
+        <span class="step-num">${i + 1}</span>
+        <div>${escapeHtml(s)}</div>
+      </li>
+    `).join('');
+
+    const chipButtons = [...new Set([...state.fridge, ...EXTRA_CHIPS])].slice(0, 10)
+      .map(c => `<button type="button" class="chip" data-add-arrange="${escapeHtml(c)}">+ ${escapeHtml(c)}</button>`)
+      .join('');
+
+    const rawSectionHtml = r.rawSourceText
+      ? `
+        <div style="margin-top:14px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnToggleRawText">📄 転記元の原文テキストを表示／隠す</button>
+          <div class="raw-box hidden" id="rawSourceBox">${escapeHtml(r.rawSourceText)}</div>
+        </div>
+      `
+      : '';
+
+    document.getElementById('detailBody').innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+        <div class="card-badges">
+          <span class="pill pill-genre">${escapeHtml(r.genre || 'おうち料理')}</span>
+          <span class="pill pill-time">⏱ ${escapeHtml(r.time || '20分')}</span>
+          ${r.isImported ? '<span class="pill pill-imported">📋 忠実転記</span>' : ''}
+          ${r.isArranged ? '<span class="pill pill-arranged">✨ アレンジ改善済み</span>' : ''}
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:0.84rem; font-weight:700;">人数調整：</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnServMinus">－</button>
+          <strong style="min-width:48px; text-align:center;">${state.detailServings}人分</strong>
+          <button type="button" class="btn btn-outline btn-sm" id="btnServPlus">＋</button>
+        </div>
+      </div>
+
+      ${r.desc && !r.isImported ? `<p style="font-size:0.9rem; color:var(--text-sub); margin-bottom:14px; white-space:pre-line;">${escapeHtml(r.desc)}</p>` : ''}
+
+      ${r.arrangeSummary ? `<div class="tip-box" style="background:#FCE7F3; border-color:#BE185D;"><strong>✨ アレンジ変更点：</strong>${escapeHtml(r.arrangeSummary)}</div>` : ''}
+
+      <div class="arrange-box">
+        <div style="font-weight:800; font-size:0.92rem; margin-bottom:6px;">✨ 具材追加・アレンジでレシピを改善する</div>
+        <div class="chip-group" style="margin-bottom:8px;">${chipButtons}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <input type="text" id="arrangeExtraInput" class="input" style="flex:1; min-width:200px;" placeholder="追加したい具材や要望（例：チーズとブロッコリー追加、ピリ辛に）">
+          <button type="button" class="btn btn-primary btn-sm" id="btnRunArrange">レシピを改善する</button>
+          ${r.originalSnapshot ? '<button type="button" class="btn btn-outline btn-sm" id="btnRevertArrange">↩ 元に戻す</button>' : ''}
+        </div>
+      </div>
+
+      <h4 style="font-size:0.98rem;">🥬 材料（${state.detailServings}人分）</h4>
+      <ul class="ing-list">${ingHtml}</ul>
+
+      <h4 style="font-size:0.98rem;">👩‍🍳 作り方</h4>
+      <ol class="step-list">${stepsHtml}</ol>
+
+      ${r.tips ? `<div class="tip-box"><strong>💡 ポイント・メモ：</strong>${escapeHtml(r.tips)}</div>` : ''}
+      ${rawSectionHtml}
+    `;
+
+    const isSaved = state.savedRecipes.some(s => s.id === r.id);
+    document.getElementById('detailFooter').innerHTML = `
+      <button type="button" class="btn btn-outline" id="btnDetailEdit">✏️ レシピを編集</button>
+      <button type="button" class="btn btn-danger" id="btnDetailDelete">🗑️ 削除</button>
+      <button type="button" class="btn btn-secondary" id="btnDetailSave">${isSaved ? '❤️ マイレシピ帳に保存済み' : '🤍 マイレシピ帳に保存'}</button>
+    `;
+  }
+
+  function applyArrangeImprovement(extraText) {
+    const r = state.activeDetailRecipe;
+    if (!r || !extraText.trim()) {
+      showToast('追加したい具材やアレンジ内容を入力してください');
+      return;
+    }
+    if (!r.originalSnapshot) {
+      r.originalSnapshot = cloneRecipe(r);
+    }
+    const items = extraText.split(/[、,\s]+/).map(s => s.trim()).filter(Boolean);
+    items.forEach(item => {
+      if (!r.ingredients.some(i => i.name.includes(item))) {
+        r.ingredients.splice(Math.min(2, r.ingredients.length), 0, {
+          name: item,
+          amount: '適量（目安80g）',
+          isSeasoning: false
+        });
+      }
+    });
+    r.title = `${r.originalSnapshot.title}（${items.join('・')}アレンジ）`;
+    r.isArranged = true;
+    r.arrangeSummary = `「${items.join('・')}」を追加し、具材の水分量に合わせて全体の味バランスと仕上げ工程を最適化しました。`;
+    r.steps.push(`追加した「${items.join('・')}」を火の通りやすいタイミングで加え、全体の味を調えて仕上げる。`);
+    syncUpdatedRecipe(r);
+    renderDetailContent();
+    showToast('✨ アレンジを反映してレシピを改善しました');
+  }
+
+  function syncUpdatedRecipe(updated) {
+    const replaceIn = (arr) => arr.map(item => (item.id === updated.id ? cloneRecipe(updated) : item));
+    state.currentResults = replaceIn(state.currentResults);
+    state.importedRecipes = replaceIn(state.importedRecipes);
+    state.savedRecipes = replaceIn(state.savedRecipes);
+    saveState();
+    renderMainResults();
+    renderImportedHistory();
+    renderSavedGrid();
+  }
+
+  function openEditModal(recipeId) {
+    const recipe = findRecipeById(recipeId);
+    if (!recipe) return;
+    state.editingRecipeId = recipe.id;
+    const r = cloneRecipe(recipe);
+
+    const ingRows = r.ingredients.map((ing, i) => `
+      <div class="edit-row" data-ing-row="${i}">
+        <input type="text" class="input edit-ing-name" value="${escapeHtml(ing.name)}" placeholder="材料名">
+        <input type="text" class="input edit-ing-amount" value="${escapeHtml(ing.amount)}" placeholder="分量">
+        <label style="font-size:0.75rem; display:flex; align-items:center; gap:3px; white-space:nowrap;">
+          <input type="checkbox" class="edit-ing-seas" ${ing.isSeasoning ? 'checked' : ''}> 調味料
+        </label>
+        <button type="button" class="btn btn-danger btn-sm" data-del-ing="${i}">✕</button>
+      </div>
+    `).join('');
+
+    const stepRows = r.steps.map((st, i) => `
+      <div class="edit-step-row" data-step-row="${i}">
+        <span class="step-num">${i + 1}</span>
+        <textarea class="textarea edit-step-text" rows="2" style="min-height:60px;">${escapeHtml(st)}</textarea>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <button type="button" class="btn btn-outline btn-sm" data-move-step="${i}" data-dir="-1">▲</button>
+          <button type="button" class="btn btn-outline btn-sm" data-move-step="${i}" data-dir="1">▼</button>
+          <button type="button" class="btn btn-danger btn-sm" data-del-step="${i}">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('editBody').innerHTML = `
+      <div class="form-row">
+        <div class="field" style="grid-column: span 2;">
+          <label>料理名</label>
+          <input type="text" id="editTitle" class="input" value="${escapeHtml(r.title)}">
+        </div>
+        <div class="field">
+          <label>ジャンル</label>
+          <input type="text" id="editGenre" class="input" value="${escapeHtml(r.genre || 'おうち料理')}">
+        </div>
+        <div class="field">
+          <label>調理時間</label>
+          <input type="text" id="editTime" class="input" value="${escapeHtml(r.time || '20分')}">
+        </div>
+        <div class="field">
+          <label>基準人数</label>
+          <input type="number" id="editServings" class="input" min="1" max="12" value="${r.servings || 2}">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>概要・メモ</label>
+        <textarea id="editDesc" class="textarea" rows="2" style="min-height:58px;">${escapeHtml(r.desc || '')}</textarea>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="font-size:0.85rem; font-weight:700;">材料リスト</label>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAddEditIng">＋ 材料を追加</button>
+        </div>
+        <div id="editIngContainer">${ingRows}</div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="font-size:0.85rem; font-weight:700;">調理手順</label>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAddEditStep">＋ 手順を追加</button>
+        </div>
+        <div id="editStepContainer">${stepRows}</div>
+      </div>
+      <div class="field">
+        <label>ポイント・コツ・補足</label>
+        <textarea id="editTips" class="textarea" rows="3" style="min-height:72px;">${escapeHtml(r.tips || '')}</textarea>
+      </div>
+    `;
+
+    document.getElementById('editModal').classList.remove('hidden');
+  }
+
+  function collectEditFormData() {
+    const base = findRecipeById(state.editingRecipeId) || { id: state.editingRecipeId };
+    const ingRows = [...document.querySelectorAll('#editIngContainer .edit-row')];
+    const ingredients = ingRows.map(row => ({
+      name: row.querySelector('.edit-ing-name').value.trim(),
+      amount: row.querySelector('.edit-ing-amount').value.trim() || '適量',
+      isSeasoning: row.querySelector('.edit-ing-seas').checked
+    })).filter(i => i.name);
+
+    const stepRows = [...document.querySelectorAll('#editStepContainer .edit-step-row')];
+    const steps = stepRows.map(row => row.querySelector('.edit-step-text').value.trim()).filter(Boolean);
+
+    return {
+      ...base,
+      title: document.getElementById('editTitle').value.trim() || '無題のレシピ',
+      genre: document.getElementById('editGenre').value.trim() || 'おうち料理',
+      time: document.getElementById('editTime').value.trim() || '20分',
+      servings: Math.max(1, parseInt(document.getElementById('editServings').value, 10) || 2),
+      desc: document.getElementById('editDesc').value.trim(),
+      ingredients,
+      steps,
+      tips: document.getElementById('editTips').value.trim()
+    };
+  }
+
+  function deleteRecipeById(id) {
+    state.currentResults = state.currentResults.filter(r => r.id !== id);
+    state.importedRecipes = state.importedRecipes.filter(r => r.id !== id);
+    state.savedRecipes = state.savedRecipes.filter(r => r.id !== id);
+    saveState();
+    renderMainResults();
+    renderImportedHistory();
+    renderSavedGrid();
+    if (state.activeDetailRecipe && state.activeDetailRecipe.id === id) {
+      document.getElementById('detailModal').classList.add('hidden');
+      state.activeDetailRecipe = null;
+    }
+    showToast('🗑️ レシピを削除しました');
+  }
+
+  function toggleSaveRecipe(id) {
+    const recipe = findRecipeById(id);
+    if (!recipe) return;
+    const idx = state.savedRecipes.findIndex(s => s.id === id);
+    if (idx >= 0) {
+      state.savedRecipes.splice(idx, 1);
+      showToast('マイレシピ帳から解除しました');
+    } else {
+      state.savedRecipes.unshift(cloneRecipe(recipe));
+      showToast('❤️ マイレシピ帳に保存しました');
+    }
+    saveState();
+    renderMainResults();
+    renderImportedHistory();
+    renderSavedGrid();
+    if (state.activeDetailRecipe && state.activeDetailRecipe.id === id) {
+      renderDetailContent();
+    }
+  }
+
+  function splitIngredientLineFaithfully(line) {
+    const s = line.replace(/^[-*・•◦▪▫○●□■]\s*/, '').trim();
+    if (!s) return null;
+
+    const delimMatch = s.match(/^(.+?)\s*(?:[:：＝=｜|／]|\t+|\s{2,})\s*(.+)$/);
+    let name = s;
+    let amount = '';
+
+    if (delimMatch) {
+      name = delimMatch[1].trim();
+      amount = delimMatch[2].trim();
+    } else {
+      const tailAmountMatch = s.match(/^(.+?)\s+((?:\d+(?:\.\d+)?(?:\s*\/\s*\d+)?|約\s*\d+(?:\.\d+)?|大さじ\s*[\d.]+|小さじ\s*[\d.]+|少々|適量|ひとつまみ|お好み)(?:[^\s]*.*)?)$/);
+      if (tailAmountMatch) {
+        name = tailAmountMatch[1].trim();
+        amount = tailAmountMatch[2].trim();
+      } else {
+        const parenMatch = s.match(/^(.+?)\s*([（(][^）)]*(?:\d|g|ml|cc|本|個|枚|片|株|束|袋|丁|杯|少々|適量)[^）)]*[）)])$/);
+        if (parenMatch) {
+          name = parenMatch[1].trim();
+          amount = parenMatch[2].trim();
+        }
+      }
+    }
+
+    const isSeasoning =
+      state.seasonings.some(seas => name.includes(seas)) ||
+      /大さじ|小さじ|少々|ひとつまみ|塩|こしょう|胡椒|しょうゆ|醤油|みりん|酒|料理酒|砂糖|みそ|味噌|酢|油|だし|ダシ|コンソメ|ガラスープ|ソース|ケチャップ|マヨネーズ|にんにく|しょうが|生姜|スパイス|ハーブ/.test(name);
+
+    return {
+      name: name || s,
+      amount: amount || '表記のまま',
+      isSeasoning
+    };
+  }
+
+  function parseGeminiRecipeText(rawText) {
+    const normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const lines = normalized.split('\n');
+    const nonEmptyLines = lines.map(l => l.trim()).filter(Boolean);
+    if (!nonEmptyLines.length) return null;
+
+    const title = nonEmptyLines[0].replace(/^#+\s*/, '').trim();
+    let time = '';
+    let servings = state.defaultServings || 2;
+
+    const timeMatch = normalized.match(/(\d+\s*(?:〜|~|-|～)?\s*\d*\s*分)/);
+    if (timeMatch) time = timeMatch[1].replace(/\s+/g, '');
+
+    const servMatch = normalized.match(/(\d+)\s*人分/);
+    if (servMatch) servings = parseInt(servMatch[1], 10);
+
+    let section = 'intro';
+    const introLines = [];
+    const ingredients = [];
+    const steps = [];
+    const tipLines = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const trimmed = lines[i].trim();
+      if (!trimmed) continue;
+
+      if (/^#{1,6}\s*(材料|食材|用意するもの)|^[【\[]?\s*(材料|食材|用意するもの)\s*[】\]]?\s*[:：]?$/i.test(trimmed)) {
+        section = 'ing';
+        continue;
+      }
+      if (/^#{1,6}\s*(作り方|手順|調理手順|工程|つくりかた)|^[【\[]?\s*(作り方|手順|調理手順|工程|つくりかた)\s*[】\]]?\s*[:：]?$/i.test(trimmed)) {
+        section = 'step';
+        continue;
+      }
+      if (/^#{1,6}\s*(ポイント|コツ|注意点|メモ|補足|アレンジ|美味しく作る)|^[【\[]?\s*(ポイント|コツ|注意点|メモ|補足|アレンジ|美味しく作る)[^】\]]*[】\]]?\s*[:：]?$/i.test(trimmed)) {
+        section = 'tip';
+        continue;
+      }
+
+      if (/^#{2,6}\s+/.test(trimmed)) {
+        const headingText = trimmed.replace(/^#{2,6}\s+/, '');
+        if (/材料|食材/.test(headingText)) { section = 'ing'; continue; }
+        if (/作り方|手順|工程/.test(headingText)) { section = 'step'; continue; }
+        if (/ポイント|コツ|メモ|補足|アレンジ/.test(headingText)) { section = 'tip'; continue; }
+      }
+
+      if (section === 'ing') {
+        const parsedIng = splitIngredientLineFaithfully(trimmed);
+        if (parsedIng) ingredients.push(parsedIng);
+      } else if (section === 'step') {
+        const stepClean = trimmed
+          .replace(/^(?:ステップ|step)\s*\d+\s*[:：．.]?\s*/i, '')
+          .replace(/^\d+\s*[.．)）]\s*/, '')
+          .replace(/^[-*・•]\s*/, '')
+          .trim();
+        if (stepClean) {
+          const hasExplicitMarker = /^(?:ステップ|step|\d+\s*[.．)）]|[-*・•])/i.test(trimmed);
+          if (!hasExplicitMarker && steps.length > 0) {
+            steps[steps.length - 1] += `\n${stepClean}`;
+          } else {
+            steps.push(stepClean);
+          }
+        }
+      } else if (section === 'tip') {
+        tipLines.push(trimmed.replace(/^[-*・•]\s*/, ''));
+      } else {
+        if (/^\d+\s*[.．)）]\s*/.test(trimmed)) {
+          steps.push(trimmed.replace(/^\d+\s*[.．)）]\s*/, '').trim());
+        } else if (/^[-*・•]\s*/.test(trimmed)) {
+          const parsedIng = splitIngredientLineFaithfully(trimmed);
+          if (parsedIng) ingredients.push(parsedIng);
+        } else {
+          introLines.push(trimmed);
+        }
+      }
+    }
+
+    if (!ingredients.length) {
+      ingredients.push({ name: '転記テキスト内の材料（原文メモを参照）', amount: '転記原文通り', isSeasoning: false });
+    }
+    if (!steps.length) {
+      const fallbackSteps = introLines.length ? introLines : [normalized.trim()];
+      fallbackSteps.forEach(s => steps.push(s));
+    }
+
+    return {
+      id: 'imp-' + Date.now(),
+      title: title || '取り込みレシピ',
+      genre: 'Gemini転記',
+      time: time || '記載通り',
+      servings,
+      desc: introLines.join('\n') || `${title}（転記内容を忠実に取り込み）`,
+      ingredients,
+      steps,
+      tips: tipLines.join('\n'),
+      rawSourceText: normalized.trim(),
+      isImported: true
+    };
+  }
+
+  function runDishSearch() {
+    const query = document.getElementById('dishInput').value.trim();
+    const style = document.getElementById('dishStyle').value;
+    const servings = parseInt(document.getElementById('dishServings').value, 10) || 2;
+
+    let matches = RECIPE_DB.filter(r => !query || r.title.includes(query) || r.ingredients.some(i => i.name.includes(query)));
+    if (!matches.length && query) {
+      matches = [{
+        id: 'dyn-' + Date.now(),
+        title: `${query}`,
+        genre: 'AI提案',
+        time: style === 'quick' ? '15分' : '25分',
+        servings,
+        desc: `保有調味料（${state.seasonings.slice(0, 4).join('・')}など）を活かして作る「${query}」の基本レシピ。`,
+        ingredients: [
+          { name: `${query}のメイン食材`, amount: '250g', isSeasoning: false },
+          { name: state.fridge[0] || '玉ねぎ', amount: '1/2個', isSeasoning: false },
+          { name: state.seasonings[0] || 'しょうゆ', amount: '大さじ1.5', isSeasoning: true },
+          { name: state.seasonings[1] || 'みりん', amount: '大さじ1.5', isSeasoning: true },
+          { name: state.seasonings[6] || 'サラダ油', amount: '大さじ1', isSeasoning: true }
+        ],
+        steps: [
+          `メイン食材と${state.fridge[0] || '野菜'}を食べやすい大きさに切り、下ごしらえをする。`,
+          'フライパンに油を熱して中火で火が通るまで炒め合わせる。',
+          '保有調味料を加えて全体に照りと旨味が絡むまで仕上げる。'
+        ],
+        tips: 'さらに詳しい手順が必要な場合は「Geminiレシピを転記」タブから貼り付けて管理できます。'
+      }];
+    }
+
+    const styleLabel = { standard: '', quick: '【時短ワンパン】', healthy: '【ヘルシー野菜増量】', rich: '【コク深本格派】' }[style];
+    state.currentResults = matches.map((m, idx) => {
+      const r = applyDislikeFilter(m);
+      r.id = `${m.id}-${style}-${idx}`;
+      r.servings = servings;
+      if (styleLabel) r.title = `${styleLabel}${r.title}`;
+      if (style === 'quick') r.time = '12分';
+      return r;
+    });
+
+    document.getElementById('resultsHeading').textContent = query ? `🔍 「${query}」の検索・提案結果` : '🍽️ おすすめ提案レシピ';
+    renderMainResults();
+    showToast(`${state.currentResults.length}件のレシピを表示しました`);
+  }
+
+  function runFridgeSearch() {
+    const genre = document.getElementById('fridgeGenre').value;
+    const servings = parseInt(document.getElementById('fridgeServings').value, 10) || 2;
+
+    let scored = RECIPE_DB.filter(r => genre === 'all' || r.genre === genre).map(r => {
+      const hitCount = r.ingredients.filter(i => state.fridge.some(f => i.name.includes(f) || f.includes(i.name))).length;
+      return { recipe: r, hitCount };
+    }).sort((a, b) => b.hitCount - a.hitCount);
+
+    if (!scored.length) scored = RECIPE_DB.map(r => ({ recipe: r, hitCount: 0 }));
+
+    state.currentResults = scored.slice(0, 4).map((item, idx) => {
+      const r = applyDislikeFilter(item.recipe);
+      r.id = `${item.recipe.id}-fr-${idx}`;
+      r.servings = servings;
+      return r;
+    });
+
+    document.getElementById('resultsHeading').textContent = '🥬 手持ち食材からの提案レシピ';
+    renderMainResults();
+    showToast('手持ち食材に合うレシピを提案しました');
+  }
+
+  function renderFridgeChips() {
+    const list = document.getElementById('fridgeTagList');
+    list.innerHTML = '';
+    if (!state.fridge.length) {
+      list.innerHTML = '<span style="font-size:0.8rem; color:var(--text-muted);">未登録（上の入力欄やチップから追加してください）</span>';
+      return;
+    }
+    state.fridge.forEach((item, idx) => {
+      const span = document.createElement('span');
+      span.className = 'tag';
+      span.innerHTML = `${escapeHtml(item)} <button type="button" data-del-fridge="${idx}">×</button>`;
+      list.appendChild(span);
+    });
+  }
+
+  function renderSettingsModal() {
+    const allList = [...new Set([...DEFAULT_SEASONINGS, ...state.customSeasonings])];
+    const grid = document.getElementById('seasoningGrid');
+    grid.innerHTML = '';
+    allList.forEach(s => {
+      const checked = state.seasonings.includes(s);
+      const div = document.createElement('div');
+      div.className = `seasoning-item ${checked ? 'checked' : ''}`;
+      div.dataset.seasoning = s;
+      div.innerHTML = `<span>${checked ? '☑' : '☐'}</span><span>${escapeHtml(s)}</span>`;
+      grid.appendChild(div);
+    });
+
+    document.getElementById('setDefaultServings').value = String(state.defaultServings || 2);
+    document.getElementById('setDefaultTime').value = state.defaultTime || '30分以内';
+
+    const dList = document.getElementById('dislikeTagList');
+    dList.innerHTML = '';
+    state.dislikes.forEach((d, idx) => {
+      const span = document.createElement('span');
+      span.className = 'tag';
+      span.style.background = 'var(--danger-light)';
+      span.style.color = 'var(--danger)';
+      span.innerHTML = `${escapeHtml(d)} <button type="button" data-del-dislike="${idx}">×</button>`;
+      dList.appendChild(span);
+    });
+  }
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    ['dish', 'fridge', 'import'].forEach(name => {
+      document.getElementById(`panel-${name}`).classList.toggle('hidden', name !== tabName);
+    });
+    if (tabName === 'import') renderImportedHistory();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function init() {
+    loadState();
+    setupPwa();
+    updateHeaderStats();
+
+    document.getElementById('dishServings').value = String(state.defaultServings);
+    document.getElementById('fridgeServings').value = String(state.defaultServings);
+
+    const qDish = document.getElementById('quickDishChips');
+    QUICK_DISHES.forEach(d => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = d;
+      b.addEventListener('click', () => {
+        document.getElementById('dishInput').value = d;
+        runDishSearch();
+      });
+      qDish.appendChild(b);
+    });
+
+    const qFridge = document.getElementById('quickFridgeChips');
+    QUICK_FRIDGE.forEach(f => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = `+ ${f}`;
+      b.addEventListener('click', () => {
+        if (!state.fridge.includes(f)) {
+          state.fridge.push(f);
+          saveState();
+          renderFridgeChips();
+        }
+      });
+      qFridge.appendChild(b);
+    });
+
+    renderFridgeChips();
+    renderMainResults();
+    renderImportedHistory();
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('btnJumpImport').addEventListener('click', () => {
+      switchTab('import');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('btnSearchDish').addEventListener('click', runDishSearch);
+    document.getElementById('dishInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runDishSearch();
+    });
+
+    const addFridgeHandler = () => {
+      const input = document.getElementById('fridgeInput');
+      const items = input.value.split(/[、,]+/).map(s => s.trim()).filter(Boolean);
+      items.forEach(it => {
+        if (!state.fridge.includes(it)) state.fridge.push(it);
+      });
+      input.value = '';
+      saveState();
+      renderFridgeChips();
+    };
+    document.getElementById('btnAddFridge').addEventListener('click', addFridgeHandler);
+    document.getElementById('fridgeInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); addFridgeHandler(); }
+    });
+    document.getElementById('fridgeTagList').addEventListener('click', e => {
+      const idx = e.target.dataset.delFridge;
+      if (idx !== undefined) {
+        state.fridge.splice(Number(idx), 1);
+        saveState();
+        renderFridgeChips();
+      }
+    });
+    document.getElementById('btnSearchFridge').addEventListener('click', runFridgeSearch);
+
+    document.getElementById('btnFillSampleImport').addEventListener('click', () => {
+      document.getElementById('importText').value = `## 鶏むね肉のねぎ塩レモン炒め（2人分・調理時間15分）
+### 材料
+- 鶏むね肉：1枚（250g・皮なしでも可）
+- 長ねぎ：1/2本（約50g）
+- 鶏ガラスープの素：小さじ1
+- レモン汁：大さじ1
+- ごま油：大さじ1
+- 塩・こしょう：少々
+### 作り方
+1. 鶏むね肉は余分な脂と筋を取り除き、一口大のそぎ切りにする。長ねぎはみじん切りにする。
+2. フライパンにごま油を熱し、鶏肉を並べて中火で片面約3分、こんがり焼き色がつくまで焼く。
+3. 裏返してさらに2分ほど火を通し、長ねぎと調味料を加えて強めの中火でさっと炒め合わせる。
+### ポイント・コツ
+鶏肉に片栗粉小さじ2を薄くまぶしてから焼くと、パサつかずしっとり仕上がります。`;
+    });
+    document.getElementById('btnClearImport').addEventListener('click', () => {
+      document.getElementById('importText').value = '';
+    });
+    document.getElementById('btnParseImport').addEventListener('click', () => {
+      const raw = document.getElementById('importText').value;
+      if (!raw.trim()) { showToast('レシピ文章を貼り付けてください'); return; }
+      const parsed = parseGeminiRecipeText(raw);
+      if (!parsed) return;
+      state.importedRecipes.unshift(parsed);
+      state.currentResults.unshift(cloneRecipe(parsed));
+      saveState();
+      renderImportedHistory();
+      renderMainResults();
+      openDetailModal(parsed.id);
+      showToast('📥 転記内容を忠実に取り込みました');
+    });
+    document.getElementById('btnClearImportedHistory').addEventListener('click', () => {
+      if (!state.importedRecipes.length) return;
+      state.importedRecipes = [];
+      saveState();
+      renderImportedHistory();
+      showToast('取り込み履歴を削除しました');
+    });
+
+    document.body.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      if (action === 'open') openDetailModal(id);
+      else if (action === 'save') toggleSaveRecipe(id);
+      else if (action === 'edit') openEditModal(id);
+      else if (action === 'delete') {
+        if (btn.classList.contains('confirming')) {
+          deleteRecipeById(id);
+        } else {
+          btn.classList.add('confirming');
+          btn.textContent = '本当に削除？';
+          setTimeout(() => {
+            if (btn.isConnected) {
+              btn.classList.remove('confirming');
+              btn.textContent = '🗑️ 削除';
+            }
+          }, 3500);
+        }
+      }
+    });
+
+    document.getElementById('btnCloseDetail').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+    });
+    document.getElementById('detailModal').addEventListener('click', e => {
+      if (e.target.id === 'btnServMinus') {
+        state.detailServings = Math.max(1, state.detailServings - 1);
+        renderDetailContent();
+      } else if (e.target.id === 'btnServPlus') {
+        state.detailServings = Math.min(12, state.detailServings + 1);
+        renderDetailContent();
+      } else if (e.target.id === 'btnToggleRawText') {
+        const box = document.getElementById('rawSourceBox');
+        if (box) box.classList.toggle('hidden');
+      } else if (e.target.dataset.addArrange) {
+        const inp = document.getElementById('arrangeExtraInput');
+        const cur = inp.value.trim();
+        inp.value = cur ? `${cur}、${e.target.dataset.addArrange}` : e.target.dataset.addArrange;
+      } else if (e.target.id === 'btnRunArrange') {
+        applyArrangeImprovement(document.getElementById('arrangeExtraInput').value);
+      } else if (e.target.id === 'btnRevertArrange') {
+        if (state.activeDetailRecipe && state.activeDetailRecipe.originalSnapshot) {
+          state.activeDetailRecipe = cloneRecipe(state.activeDetailRecipe.originalSnapshot);
+          syncUpdatedRecipe(state.activeDetailRecipe);
+          renderDetailContent();
+          showToast('元のレシピに戻しました');
+        }
+      } else if (e.target.id === 'btnDetailEdit') {
+        document.getElementById('detailModal').classList.add('hidden');
+        openEditModal(state.activeDetailRecipe.id);
+      } else if (e.target.id === 'btnDetailSave') {
+        toggleSaveRecipe(state.activeDetailRecipe.id);
+      } else if (e.target.id === 'btnDetailDelete') {
+        const btn = e.target;
+        if (btn.classList.contains('confirming')) {
+          deleteRecipeById(state.activeDetailRecipe.id);
+        } else {
+          btn.classList.add('confirming');
+          btn.textContent = '本当に削除する？';
+          setTimeout(() => {
+            if (btn.isConnected) {
+              btn.classList.remove('confirming');
+              btn.textContent = '🗑️ 削除';
+            }
+          }, 3500);
+        }
+      }
+    });
+
+    document.getElementById('btnCloseEdit').addEventListener('click', () => {
+      document.getElementById('editModal').classList.add('hidden');
+    });
+    document.getElementById('btnCancelEdit').addEventListener('click', () => {
+      document.getElementById('editModal').classList.add('hidden');
+    });
+    document.getElementById('editModal').addEventListener('click', e => {
+      if (e.target.id === 'btnAddEditIng') {
+        const cont = document.getElementById('editIngContainer');
+        const div = document.createElement('div');
+        div.className = 'edit-row';
+        div.innerHTML = `
+          <input type="text" class="input edit-ing-name" placeholder="材料名">
+          <input type="text" class="input edit-ing-amount" placeholder="分量">
+          <label style="font-size:0.75rem; display:flex; align-items:center; gap:3px; white-space:nowrap;">
+            <input type="checkbox" class="edit-ing-seas"> 調味料
+          </label>
+          <button type="button" class="btn btn-danger btn-sm" data-del-ing="new">✕</button>
+        `;
+        cont.appendChild(div);
+      } else if (e.target.dataset.delIng !== undefined) {
+        e.target.closest('.edit-row').remove();
+      } else if (e.target.id === 'btnAddEditStep') {
+        const cont = document.getElementById('editStepContainer');
+        const idx = cont.children.length + 1;
+        const div = document.createElement('div');
+        div.className = 'edit-step-row';
+        div.innerHTML = `
+          <span class="step-num">${idx}</span>
+          <textarea class="textarea edit-step-text" rows="2" style="min-height:60px;" placeholder="調理手順を入力"></textarea>
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <button type="button" class="btn btn-outline btn-sm" data-move-step="0" data-dir="-1">▲</button>
+            <button type="button" class="btn btn-outline btn-sm" data-move-step="0" data-dir="1">▼</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-step="new">✕</button>
+          </div>
+        `;
+        cont.appendChild(div);
+      } else if (e.target.dataset.delStep !== undefined) {
+        e.target.closest('.edit-step-row').remove();
+        [...document.querySelectorAll('#editStepContainer .step-num')].forEach((n, i) => n.textContent = i + 1);
+      } else if (e.target.dataset.moveStep !== undefined) {
+        const row = e.target.closest('.edit-step-row');
+        const dir = Number(e.target.dataset.dir);
+        if (dir === -1 && row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling);
+        if (dir === 1 && row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row);
+        [...document.querySelectorAll('#editStepContainer .step-num')].forEach((n, i) => n.textContent = i + 1);
+      }
+    });
+    document.getElementById('btnSaveEdit').addEventListener('click', () => {
+      const updated = collectEditFormData();
+      syncUpdatedRecipe(updated);
+      document.getElementById('editModal').classList.add('hidden');
+      showToast('💾 レシピの編集内容を保存しました');
+    });
+
+    document.getElementById('btnOpenSaved').addEventListener('click', () => {
+      renderSavedGrid();
+      document.getElementById('savedModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCloseSaved').addEventListener('click', () => {
+      document.getElementById('savedModal').classList.add('hidden');
+    });
+
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      renderSettingsModal();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    });
+    document.getElementById('seasoningGrid').addEventListener('click', e => {
+      const item = e.target.closest('.seasoning-item');
+      if (!item) return;
+      const name = item.dataset.seasoning;
+      const idx = state.seasonings.indexOf(name);
+      if (idx >= 0) state.seasonings.splice(idx, 1);
+      else state.seasonings.push(name);
+      renderSettingsModal();
+    });
+    document.getElementById('btnSeasoningBasic').addEventListener('click', () => {
+      state.seasonings = [...BASIC_SEASONING_SET];
+      renderSettingsModal();
+    });
+    document.getElementById('btnSeasoningAll').addEventListener('click', () => {
+      state.seasonings = [...new Set([...DEFAULT_SEASONINGS, ...state.customSeasonings])];
+      renderSettingsModal();
+    });
+    document.getElementById('btnSeasoningClear').addEventListener('click', () => {
+      state.seasonings = [];
+      renderSettingsModal();
+    });
+    document.getElementById('btnAddCustomSeasoning').addEventListener('click', () => {
+      const inp = document.getElementById('customSeasoningInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!state.customSeasonings.includes(val)) state.customSeasonings.push(val);
+      if (!state.seasonings.includes(val)) state.seasonings.push(val);
+      inp.value = '';
+      renderSettingsModal();
+    });
+    document.getElementById('btnAddDislike').addEventListener('click', () => {
+      const inp = document.getElementById('dislikeInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!state.dislikes.includes(val)) state.dislikes.push(val);
+      inp.value = '';
+      renderSettingsModal();
+    });
+    document.getElementById('dislikeTagList').addEventListener('click', e => {
+      const idx = e.target.dataset.delDislike;
+      if (idx !== undefined) {
+        state.dislikes.splice(Number(idx), 1);
+        renderSettingsModal();
+      }
+    });
+    document.getElementById('btnSaveSettings').addEventListener('click', () => {
+      state.defaultServings = parseInt(document.getElementById('setDefaultServings').value, 10) || 2;
+      state.defaultTime = document.getElementById('setDefaultTime').value;
+      document.getElementById('dishServings').value = String(state.defaultServings);
+      document.getElementById('fridgeServings').value = String(state.defaultServings);
+      saveState();
+      renderMainResults();
+      document.getElementById('settingsModal').classList.add('hidden');
+      showToast('✅ 基本設定を保存しました');
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([localStorage.getItem(STORAGE_KEY) || '{}'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ai-ouchi-kitchen-backup.json';
+      a.click();
+      showToast('📤 バックアップファイルを書き出しました');
+    });
+    document.getElementById('importJsonFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = { ...state, ...parsed };
+          saveState();
+          renderSettingsModal();
+          renderFridgeChips();
+          renderMainResults();
+          renderImportedHistory();
+          showToast('📥 バックアップを復元しました');
+        } catch (err) {
+          showToast('JSONファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
